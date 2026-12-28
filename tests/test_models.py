@@ -461,6 +461,10 @@ class TestGoveeDevice:
         """Issue #199: the H2A41 advertises screen sync as movieMode, not dreamViewToggle."""
         assert self._movie_mode_device("H2A41").supports_dreamview is True
 
+    def test_h2a40_movie_mode_enables_dreamview(self) -> None:
+        """The H2A40 is the smaller size of the H2A41 and is treated the same."""
+        assert self._movie_mode_device("H2A40").supports_dreamview is True
+
     def test_movie_mode_alone_is_not_dreamview_on_unverified_skus(self):
         """Only SKUs in MOVIE_MODE_DREAMVIEW_SKUS are trusted to map movieMode onto DreamView."""
         assert self._movie_mode_device("H6199").supports_dreamview is False
