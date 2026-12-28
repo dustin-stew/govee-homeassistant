@@ -309,7 +309,9 @@
           "smooth_movie": "Smooth, movie",
           "smooth_game": "Smooth, game",
           "single_color_movie": "Single color, movie",
-          "single_color_game": "Single color, game"
+          "single_color_game": "Single color, game",
+          "solid_movie": "Solid, movie",
+          "solid_game": "Solid, game"
         }
       },
       "kettle_brew_mode": {

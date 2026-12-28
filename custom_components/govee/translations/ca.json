@@ -237,7 +237,9 @@
           "smooth_movie": "Suau, pel·lícula",
           "smooth_game": "Suau, joc",
           "single_color_movie": "Un sol color, pel·lícula",
-          "single_color_game": "Un sol color, joc"
+          "single_color_game": "Un sol color, joc",
+          "solid_movie": "Sòlid, pel·lícula",
+          "solid_game": "Sòlid, joc"
         }
       },
       "kettle_brew_mode": {
