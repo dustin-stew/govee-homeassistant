@@ -194,6 +194,27 @@
       },
       "kettle_preset_temperature": {
         "name": "Temperatura {mode}"
+      },
+      "tv_backlight_white_balance": {
+        "name": "White balance"
+      },
+      "tv_backlight_relative_brightness_left": {
+        "name": "Relative brightness left"
+      },
+      "tv_backlight_relative_brightness_top": {
+        "name": "Relative brightness top"
+      },
+      "tv_backlight_relative_brightness_right": {
+        "name": "Relative brightness right"
+      },
+      "tv_backlight_relative_brightness_bottom": {
+        "name": "Relative brightness bottom"
+      },
+      "tv_backlight_saturation": {
+        "name": "Video saturation"
+      },
+      "tv_backlight_sound_softness": {
+        "name": "Sound effects softness"
       }
     },
     "select": {
@@ -237,7 +258,9 @@
           "smooth_movie": "Suau, pel·lícula",
           "smooth_game": "Suau, joc",
           "single_color_movie": "Un sol color, pel·lícula",
-          "single_color_game": "Un sol color, joc"
+          "single_color_game": "Un sol color, joc",
+          "solid_movie": "Sòlid, pel·lícula",
+          "solid_game": "Sòlid, joc"
         }
       },
       "kettle_brew_mode": {
@@ -356,6 +379,18 @@
       },
       "kettle_power": {
         "name": "Alimentació"
+      },
+      "tv_backlight_ai_filter": {
+        "name": "AI filter"
+      },
+      "tv_backlight_black_bar_elimination": {
+        "name": "Black bar elimination"
+      },
+      "tv_backlight_blank_screen": {
+        "name": "Blank screen"
+      },
+      "tv_backlight_sound_effects": {
+        "name": "Sound effects"
       }
     },
     "sensor": {

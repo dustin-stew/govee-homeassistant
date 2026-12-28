@@ -22,6 +22,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .kettle.entities import kettle_numbers
+from .tv_backlight import tv_backlight_numbers
 from .api.probe_thermometer import probes_for_sku
 from .const import (
     BUBBLE_LIGHT_SEGMENT_INDEX,
@@ -123,6 +124,7 @@ async def async_setup_entry(
 
     # H717A kettles: keep-warm duration and preset temperatures.
     entities.extend(kettle_numbers(coordinator))
+    entities.extend(tv_backlight_numbers(coordinator))
 
     async_add_entities(entities)
     _LOGGER.debug("Set up %d Govee number entities", len(entities))

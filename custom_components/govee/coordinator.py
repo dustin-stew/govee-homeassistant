@@ -295,6 +295,7 @@ from .repairs import (
     async_create_power_monitoring_issue,
     async_delete_power_monitoring_issue,
 )
+from .tv_backlight import DEFAULT_VIDEO_SETTINGS, FrameSetting, apply_report_frames, build_setting_frame, is_tv_backlight
 
 # Ceiling of the re-login back-off after repeated rejections (6 hours).
 IOT_RELOGIN_MAX_INTERVAL = 21600
@@ -731,6 +732,8 @@ class GoveeCoordinator(DataUpdateCoordinator[dict[str, GoveeDeviceState]]):
         # Video settings bytes the light last reported, sent back with a mode
         # change so the user's app settings survive it (#382).
         self._video_settings: dict[str, bytes] = {}
+        # TV backlight settings reports by device, then by frame prefix (tv_backlight.py).
+        self._tv_backlight_reports: dict[str, dict[tuple[int, ...], bytes]] = {}
 
         # Track rate limit state to avoid spamming repair issues
         self._rate_limited: bool = False
@@ -4722,6 +4725,10 @@ class GoveeCoordinator(DataUpdateCoordinator[dict[str, GoveeDeviceState]]):
         sync_mode_changed = device is not None and self._apply_video_frame(
             device_id, device.sku, self._op_frames_from(state_data), keep_mode=self._in_optimistic_grace(before)
         )
+        if device is not None and is_tv_backlight(device):
+            sync_mode_changed |= apply_report_frames(
+                self._tv_backlight_reports.setdefault(device_id, {}), self._op_frames_from(state_data)
+            )
         # Lights report the scene or DIY they run in the same frame, so one
         # started in the Govee app or by the light's schedule shows up. A
         # push inside the grace window of a command Home Assistant just sent
@@ -8079,6 +8086,48 @@ class GoveeCoordinator(DataUpdateCoordinator[dict[str, GoveeDeviceState]]):
                 self._h6104_tv_settings[device_id] = previous
                 raise
             return True
+
+    def tv_backlight_reports(self, device_id: str) -> dict[tuple[int, ...], bytes]:
+        """The TV backlight settings frames this device last reported, by prefix."""
+        return self._tv_backlight_reports.get(device_id, {})
+
+    def tv_backlight_video_settings(self, device_id: str) -> bytes:
+        """Bytes 5-18 of the device's video frame: reported, else the defaults."""
+        return self._video_settings.get(device_id) or DEFAULT_VIDEO_SETTINGS
+
+    async def async_set_tv_backlight_setting(self, device_id: str, setting: FrameSetting, value: int) -> bool:
+        """Set one TV backlight video setting (tv_backlight.py).
+
+        A value of the video frame is kept with the video settings and sent
+        with the sync mode when DreamView is on; while it is off it is only
+        remembered, so changing a setting never starts syncing by itself.
+
+        Returns:
+            False when the device did not take the command.
+        """
+        if not setting.prefix:
+            settings = bytearray(self.tv_backlight_video_settings(device_id))
+            previous = self._video_settings.get(device_id)
+            settings[setting.index] = value & 0xFF
+            self._video_settings[device_id] = bytes(settings)
+            state = self._states.get(device_id)
+            if state is None or not state.dreamview_enabled:
+                return True
+            if await self.async_send_dreamview(device_id, True):
+                return True
+            if previous is None:
+                self._video_settings.pop(device_id, None)
+            else:
+                self._video_settings[device_id] = previous
+            return False
+        reports = self._tv_backlight_reports.setdefault(device_id, {})
+        last = reports.get(setting.prefix)
+        if not await self.async_send_raw_ptreal(device_id, build_setting_frame(setting, last, value)):
+            return False
+        report = bytearray(last if last is not None else bytes([0xAA, *setting.prefix]) + bytes(16))
+        report[setting.index] = value & 0xFF
+        reports[setting.prefix] = bytes(report)
+        return True
 
     def dreamview_sync_mode(self, device_id: str) -> str | None:
         """Return the DreamView sync mode chosen for this device, if any (#241)."""

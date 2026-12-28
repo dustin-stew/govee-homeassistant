@@ -47,6 +47,8 @@ DREAMVIEW_FRAME_OVERRIDES: dict[str, tuple[int, ...]] = {
 # Bytes 5-12 of every H605C video frame captured (#382): 0x64 is probably the
 # saturation, the rest is not decoded.
 _H605C_VIDEO_SETTINGS: tuple[int, ...] = (0x64, 0x00, 0x01, 0x00, 0x32, 0x32, 0x32, 0x32)
+# Bytes 5-8 of the H2A40 video frames captured: saturation, then not decoded.
+_H2A40_VIDEO_SETTINGS: tuple[int, ...] = (0x64, 0x00, 0x02, 0x01)
 
 # Sync modes the app offers, per model: Part (zone aware) or All (average
 # screen colour), each as Movie (smooth) or Game (fast). Byte 3 is Movie 00 /
@@ -70,13 +72,26 @@ DREAMVIEW_SYNC_MODE_FRAMES: dict[str, dict[str, tuple[int, ...]]] = {
         "single_color_movie": (0x33, 0x05, 0x00, 0x01, 0x00, *_H605C_VIDEO_SETTINGS),
         "single_color_game": (0x33, 0x05, 0x00, 0x01, 0x01, *_H605C_VIDEO_SETTINGS),
     },
+    # TV Backlight 3 (55-65 inch). Byte 3 is Movie 00 / Game 01 and byte 4 the
+    # style: Vivid 08 / Solid 09 / Smooth 0a. Read from an H2A40's own reports
+    # while each was picked in the app (2026-12-27), and vivid_movie sent and
+    # read back. Byte 5 is the saturation (0x64 = 100%); bytes 6-8 are not
+    # decoded and come from the light's last report, see VIDEO_FRAME_READBACK_SKUS.
+    "H2A40": {
+        "vivid_movie": (0x33, 0x05, 0x00, 0x00, 0x08, *_H2A40_VIDEO_SETTINGS),
+        "vivid_game": (0x33, 0x05, 0x00, 0x01, 0x08, *_H2A40_VIDEO_SETTINGS),
+        "smooth_movie": (0x33, 0x05, 0x00, 0x00, 0x0A, *_H2A40_VIDEO_SETTINGS),
+        "smooth_game": (0x33, 0x05, 0x00, 0x01, 0x0A, *_H2A40_VIDEO_SETTINGS),
+        "solid_movie": (0x33, 0x05, 0x00, 0x00, 0x09, *_H2A40_VIDEO_SETTINGS),
+        "solid_game": (0x33, 0x05, 0x00, 0x01, 0x09, *_H2A40_VIDEO_SETTINGS),
+    },
 }
 # The mode the DreamView switch starts in until one is chosen or reported.
-DREAMVIEW_DEFAULT_SYNC_MODES: dict[str, str] = {"H6099": "part_game", "H605C": "vivid_movie"}
+DREAMVIEW_DEFAULT_SYNC_MODES: dict[str, str] = {"H6099": "part_game", "H605C": "vivid_movie", "H2A40": "vivid_movie"}
 # Models whose ``aa 05 00`` report mirrors the command: bytes 3-4 name the sync
 # mode, and bytes 5-18 hold settings made in the Govee app (saturation and
 # others not decoded), which a mode change must send back unchanged (#382).
-VIDEO_FRAME_READBACK_SKUS: frozenset[str] = frozenset({"H605C"})
+VIDEO_FRAME_READBACK_SKUS: frozenset[str] = frozenset({"H605C", "H2A40"})
 DIY_MODE_INDICATOR = 0x0A  # DIY mode indicator
 
 # DIY style name to value mapping for select entity
