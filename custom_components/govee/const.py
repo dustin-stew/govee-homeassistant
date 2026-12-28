@@ -764,7 +764,9 @@ MAIN_LIGHT_TOGGLE_SKUS: Final = frozenset({"H1270"})
 # existing DreamView command path drives them unchanged, so the only gap was
 # detection: the H2A41 TV Backlight 3 got no DreamView switch (issue #199).
 # Deliberately narrow: only the H2A41 is verified against real hardware.
-MOVIE_MODE_DREAMVIEW_SKUS: Final = frozenset({"H2A41"})
+# H2A40 is the same product in the 55-65 inch size (one FCC filing and one
+# manual cover both); added in this fork, not yet verified on hardware.
+MOVIE_MODE_DREAMVIEW_SKUS: Final = frozenset({"H2A40", "H2A41"})
 
 # SKUs with no DreamView capability in the Platform API whose video mode is
 # read from the light's own ``aa 05`` status frame (issue #241: the H6099
