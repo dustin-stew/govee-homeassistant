@@ -295,7 +295,13 @@ from .repairs import (
     async_create_power_monitoring_issue,
     async_delete_power_monitoring_issue,
 )
-from .tv_backlight import DEFAULT_VIDEO_SETTINGS, FrameSetting, apply_report_frames, build_setting_frame, is_tv_backlight
+from .tv_backlight import (
+    DEFAULT_VIDEO_SETTINGS,
+    FrameSetting,
+    apply_report_frames,
+    build_setting_frame,
+    is_tv_backlight,
+)
 
 # Ceiling of the re-login back-off after repeated rejections (6 hours).
 IOT_RELOGIN_MAX_INTERVAL = 21600
@@ -4722,6 +4728,10 @@ class GoveeCoordinator(DataUpdateCoordinator[dict[str, GoveeDeviceState]]):
         # replaces HA's optimistic DreamView flag (issue #213).
         if device is not None and device.sku.upper() in DREAMVIEW_STATE_FROM_FRAMES_SKUS and device.supports_dreamview:
             state.update_dreamview_from_frames(self._op_frames_from(state_data))
+        # The TV backlight reports music mode in the same frame, so the music
+        # switch follows a mode picked in the Govee app as well.
+        if device is not None and is_tv_backlight(device):
+            state.update_music_from_frames(self._op_frames_from(state_data))
         sync_mode_changed = device is not None and self._apply_video_frame(
             device_id, device.sku, self._op_frames_from(state_data), keep_mode=self._in_optimistic_grace(before)
         )
