@@ -69,6 +69,7 @@ _PM25_FRAME_IGNORED_PREFIXES = frozenset(
 MODE_REPORT_SCENE = 0x04
 MODE_REPORT_DIY = 0x0A
 MODE_REPORT_PLAIN_COLOUR = frozenset({0x02, 0x15})
+MODE_REPORT_MUSIC = 0x13
 
 
 def mode_report(frames: Iterable[bytes]) -> bytes | None:
@@ -862,6 +863,29 @@ class GoveeDeviceState:
         changed = self.dreamview_enabled != enabled
         self.dreamview_enabled = enabled
         return changed
+
+    def update_music_from_frames(self, frames: Iterable[bytes]) -> bool:
+        """Apply the light's own ``aa 05 <mode>`` mode report to music mode (H2A40).
+
+        Mode ``13`` is music mode; any other mode means it is not running.
+        The style and sensitivity Home Assistant last sent are kept while it
+        runs, since the report's style byte is not the Developer API's value.
+
+        Args:
+            frames: Decoded (not base64) frames from ``op.command``.
+
+        Returns:
+            True if ``music_mode_enabled`` changed.
+        """
+        report = mode_report(frames)
+        if report is None:
+            return False
+        was = bool(self.music_mode_enabled)
+        if report[2] == MODE_REPORT_MUSIC:
+            self.music_mode_enabled = True
+        else:
+            self._end_music_mode()
+        return bool(self.music_mode_enabled) != was
 
     def update_scene_from_frames(
         self,

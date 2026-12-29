@@ -55,4 +55,11 @@ reported frame. The app must send them another way, which a status read cannot
 show.
 
 The light does not push any of this when the app changes it over Bluetooth;
-only a status request returns it.
+only a status request returns it. Home Assistant asks every five minutes by
+default (the MQTT status interval option), so the Video and Music switches,
+which follow byte 2 of the mode report (`00` Video, `13` Music, anything else
+neither), catch up with the app within that time.
+
+Govee's Developer API rejects `dreamViewToggle` for this model ("devices not
+support this instance"), so Video on is only ever the `33 05 00` frame, and
+Video off sets the last color, which is what leaves Video mode.
